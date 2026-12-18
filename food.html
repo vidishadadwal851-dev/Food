@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodie - Discover Restaurants Near You</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #fff7ed; color: #222; }
+header { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+.header-container { max-width: 1200px; margin: auto; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.logo { font-size: 26px; font-weight: bold; color: #ea580c; }
+nav ul { display: flex; list-style: none; gap: 24px; flex-wrap: wrap; }
+nav a { text-decoration: none; color: #333; font-weight: 600; transition: 0.25s ease; }
+nav a:hover { color: #ea580c; text-decoration: underline; }
+.login-btn, .explore-btn, .card-info button { cursor: pointer; transition: 0.25s ease; position: relative; overflow: hidden; }
+.login-btn { background: #ea580c; color: white; border: none; padding: 10px 22px; border-radius: 20px; font-weight: bold; }
+.login-btn:hover { background: #c2410c; }
+.banner { background: linear-gradient(135deg, #1e1b4b 0%, #31102f 50%, #7c2d12 100%); color: white; text-align: center; padding: 70px 20px; }
+.banner-content { animation: bannerFade 0.8s ease forwards; }
+@keyframes bannerFade { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+.banner h1 { font-size: 38px; margin-bottom: 12px; }
+.banner h1::before { content: "🍽️ "; }
+.banner p { font-size: 17px; opacity: 0.9; margin-bottom: 20px; }
+.explore-btn { background: #f97316; color: white; border: none; padding: 13px 28px; border-radius: 25px; font-size: 16px; font-weight: bold; }
+.explore-btn:hover { background: #ea580c; transform: translateY(-2px); }
+.restaurants { max-width: 1200px; margin: auto; padding: 40px 20px; }
+.section-title { font-size: 28px; text-align: center; margin-bottom: 30px; position: relative; }
+.section-title::after { content: ""; display: block; width: 80px; height: 4px; background: #ea580c; margin: 10px auto 0; border-radius: 2px; }
+.section-title::first-letter { font-size: 42px; color: #ea580c; }
+.restaurant-grid { display: flex; flex-wrap: wrap; gap: 24px; }
+.restaurant-card { width: calc((100% - 48px) / 3); background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: 0.25s ease; animation: cardEntrance 0.6s ease both; cursor: pointer; }
+@keyframes cardEntrance { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+.restaurant-card:hover { transform: translateY(-6px); box-shadow: 0 12px 25px rgba(0,0,0,0.18); }
+.restaurant-card:nth-child(odd) { border-top: 4px solid #fb923c; background: #fffbf5; }
+.restaurant-card:first-child { border: 2px solid gold; }
+.image-box { position: relative; overflow: hidden; }
+.image-box img { width: 100%; height: 200px; object-fit: cover; display: block; transition: 0.4s ease; }
+.restaurant-card:hover .image-box img { transform: scale(1.08); }
+.offer-badge { position: absolute; top: 12px; left: 12px; background: #16a34a; color: white; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+.featured-label { position: absolute; top: 12px; right: 12px; background: gold; color: #111; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+.card-info { padding: 16px; }
+.card-info h3 { margin-bottom: 5px; }
+.category { color: #666; font-size: 14px; margin-bottom: 8px; }
+.details { font-size: 14px; margin-bottom: 12px; }
+.card-info button { width: 100%; background: #ea580c; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; }
+.card-info button:hover { background: #c2410c; }
+button:active, a:active { transform: scale(0.93) !important; }
+a:focus, button:focus { outline: 3px solid #f97316; outline-offset: 2px; }
+button.clicked { background: #16a34a !important; transform: scale(1.05); }
+button.clicked::after { content: " ✓"; }
+.card-clicked { animation: pop 0.4s ease; border: 2px solid #16a34a !important; }
+@keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(0.97); } 100% { transform: scale(1); } }
+.ripple { position: absolute; background: rgba(255,255,255,0.6); border-radius: 50%; transform: scale(0); animation: ripple 0.6s linear; pointer-events: none; }
+@keyframes ripple { to { transform: scale(4); opacity: 0; } }
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: #111; color: white; padding: 12px 22px; border-radius: 25px; font-weight: bold; transition: 0.4s ease; z-index: 999; opacity: 0; }
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+footer { text-align: center; padding: 20px; background: #1e1b4b; color: white; margin-top: 20px; }
+@media (max-width: 992px) { .restaurant-card { width: calc((100% - 24px) / 2); } .banner h1 { font-size: 30px; } }
+@media (max-width: 767px) { .restaurant-card { width: 100%; } .header-container { flex-direction: column; text-align: center; } nav ul { justify-content: center; } .banner h1 { font-size: 26px; } .banner { padding: 40px 15px; } }
+</style>
+</head>
+<body>
+<header><div class="header-container"><div class="logo">🍔 Foodie</div><nav><ul><li><a href="#">Home</a></li><li><a href="#">Restaurants</a></li><li><a href="#">Offers</a></li><li><a href="#">Contact</a></li></ul></nav><button class="login-btn" id="loginBtn">Login</button></div></header>
+<section class="banner"><div class="banner-content"><h1>Discover the Best Restaurants Near You</h1><p>Order from your favourite restaurants, delivered hot and fresh to your doorstep.</p><button class="explore-btn" id="exploreBtn">Explore Restaurants</button></div></section>
+<main><section class="restaurants" id="restaurantSection"><h2 class="section-title">Popular Restaurants Near You</h2><div class="restaurant-grid">
+<article class="restaurant-card"><div class="image-box"><img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600" alt="Indian Food"><span class="offer-badge">20% OFF</span><span class="featured-label">Featured</span></div><div class="card-info"><h3>Spice Palace</h3><p class="category">Indian • North Indian</p><p class="details">⭐ 4.5 | 30-40 min | Min Order ₹199</p><button class="order-btn">Order Now</button></div></article>
+<article class="restaurant-card"><div class="image-box"><img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600" alt="Chinese Food"><span class="offer-badge">Free Delivery</span></div><div class="card-info"><h3>Dragon Wok</h3><p class="category">Chinese • Asian</p><p class="details">⭐ 4.2 | 25-35 min | Min Order ₹149</p><button class="order-btn">Order Now</button></div></article>
+<article class="restaurant-card"><div class="image-box"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600" alt="Italian Pizza"><span class="offer-badge">30% OFF</span></div><div class="card-info"><h3>Italiano Pizza</h3><p class="category">Italian • Pizza</p><p class="details">⭐ 4.6 | 20-30 min | Min Order ₹299</p><button class="order-btn">Order Now</button></div></article>
+<article class="restaurant-card"><div class="image-box"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600" alt="Burger"><span class="offer-badge">Buy 1 Get 1</span></div><div class="card-info"><h3>Burger King Hub</h3><p class="category">Fast Food • Burgers</p><p class="details">⭐ 4.3 | 15-25 min | Min Order ₹99</p><button class="order-btn">Order Now</button></div></article>
+<article class="restaurant-card"><div class="image-box"><img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=600" alt="Sushi"><span class="offer-badge">15% OFF</span></div><div class="card-info"><h3>Tokyo Sushi</h3><p class="category">Japanese • Sushi</p><p class="details">⭐ 4.7 | 35-45 min | Min Order ₹499</p><button class="order-btn">Order Now</button></div></article>
+<article class="restaurant-card"><div class="image-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3_JYwzCx1dL_QVLZ5NFfgTgnomweGFZU7kJ4BCnXCkV9KLh_JNeDABKJA&s=10" alt="Healthy Food"><span class="offer-badge">Free Delivery</span></div><div class="card-info"><h3>Green Bowl</h3><p class="category">Healthy • Salads</p><p class="details">⭐ 4.4 | 20-30 min | Min Order ₹179</p><button class="order-btn">Order Now</button></div></article>
+</div></section></main>
+<footer><p>© 2026 Foodie - Food Delivery Website</p></footer>
+<div id="toast">Added to Cart 🍔</div>
+<script>
+// Ripple + Click Animation for all buttons
+document.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    let ripple = document.createElement('span');
+    ripple.classList.add('ripple');
+    let rect = this.getBoundingClientRect();
+    let size = Math.max(rect.width, rect.height);
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+    ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+    this.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+  });
+});
+document.querySelectorAll('.order-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    let name = this.closest('.restaurant-card').querySelector('h3').innerText;
+    if(this.classList.contains('clicked')) {
+      this.classList.remove('clicked'); this.innerText = 'Order Now';
+    } else {
+      this.classList.add('clicked'); this.innerText = 'Added to Cart';
+      let card = this.closest('.restaurant-card');
+      card.classList.remove('card-clicked'); void card.offsetWidth; card.classList.add('card-clicked');
+      let toast = document.getElementById('toast');
+      toast.innerText = name + ' Added to Cart 🍔';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+  });
+});
+document.getElementById('exploreBtn').addEventListener('click', function() {
+  this.innerText = 'Exploring...';
+  setTimeout(() => { this.innerText = 'Explore Restaurants'; document.getElementById('restaurantSection').scrollIntoView({behavior: 'smooth'}); }, 500);
+});
+document.getElementById('loginBtn').addEventListener('click', function() {
+  this.innerText = this.innerText === 'Login' ? 'Welcome Back!' : 'Login';
+  this.classList.toggle('clicked');
+});
+</script>
+</body>
+</html>
